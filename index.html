@@ -37,6 +37,10 @@
   <style>
     body {
       font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    code {
+      overflow-wrap: anywhere;
     }
     .arch-node {
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
@@ -548,7 +552,56 @@
         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">배포 · 인프라 장애 원인 분석 및 해결</h2>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+      <!-- Mobile Card View -->
+      <div class="md:hidden space-y-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-navy-900 text-white">01</span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">HTTPS 접속 거부</h3>
+          </div>
+          <div class="space-y-1 text-sm">
+            <p class="text-xs font-semibold text-slate-400">원인 분석</p>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed break-keep">호스트 Nginx와 Docker 컨테이너 간 80 포트 충돌 발생</p>
+          </div>
+          <div class="space-y-1 text-sm pt-2.5 border-t border-slate-100 dark:border-slate-800">
+            <p class="text-xs font-semibold text-teal-600 dark:text-teal-400">해결 및 결과</p>
+            <p class="font-semibold text-indigo-600 dark:text-indigo-400 leading-relaxed break-keep"><code class="font-mono text-xs bg-indigo-50 dark:bg-indigo-950/70 px-1.5 py-0.5 rounded">127.0.0.1:3000</code> 포트 분리 및 HTTPS 443 정상 복구</p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-navy-900 text-white">02</span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">CI/CD 배포 중단</h3>
+          </div>
+          <div class="space-y-1 text-sm">
+            <p class="text-xs font-semibold text-slate-400">원인 분석</p>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed break-keep">운영 서버 설정 파일을 수동 수정해 원격 브랜치와 git 충돌 발생</p>
+          </div>
+          <div class="space-y-1 text-sm pt-2.5 border-t border-slate-100 dark:border-slate-800">
+            <p class="text-xs font-semibold text-teal-600 dark:text-teal-400">해결 및 결과</p>
+            <p class="font-semibold text-indigo-600 dark:text-indigo-400 leading-relaxed break-keep">원격 <code class="font-mono text-xs bg-indigo-50 dark:bg-indigo-950/70 px-1.5 py-0.5 rounded">main</code> 기준 동기화 후 GitHub Actions 자동 배포 정상화</p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-navy-900 text-white">03</span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">운영 DB 스키마 위험</h3>
+          </div>
+          <div class="space-y-1 text-sm">
+            <p class="text-xs font-semibold text-slate-400">원인 분석</p>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed break-keep">기존 데이터가 존재하는 운영 테이블에 <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1 rounded">NOT NULL</code> 컬럼 추가 시 충돌 위험</p>
+          </div>
+          <div class="space-y-1 text-sm pt-2.5 border-t border-slate-100 dark:border-slate-800">
+            <p class="text-xs font-semibold text-teal-600 dark:text-teal-400">해결 및 결과</p>
+            <p class="font-semibold text-indigo-600 dark:text-indigo-400 leading-relaxed break-keep">배포 전 사전 <code class="font-mono text-xs bg-indigo-50 dark:bg-indigo-950/70 px-1.5 py-0.5 rounded">ALTER</code> 마이그레이션 및 <code class="font-mono text-xs bg-indigo-50 dark:bg-indigo-950/70 px-1.5 py-0.5 rounded">DDL_AUTO=validate</code> 운영으로 데이터 손실·기동 실패 없이 안전 반영</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Table View -->
+      <div class="hidden md:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -727,7 +780,7 @@
           title: 'Docker Compose',
           sub: 'Frontend(127.0.0.1:3000) · 내부 네트워크',
           icon: 'box',
-          detail: 'React + Vite 프론트엔드와 Spring Boot 백엔드, Redis, MySQL 컨테이너를 docker-compose.yml로 멀티 컨테이너 환경을 통합 구성·관리합니다'
+          detail: 'React + Vite 프론트엔드와 Spring Boot 백엔드, Redis, MySQL 컨테이너를 docker-compose.yml로 통합 오케스트레이션합니다.'
         },
         {
           id: 'data',
@@ -929,9 +982,9 @@
 
       const activeNode = nodes[state.selectedArchIndex];
       detailPanel.innerHTML = `
-        <div class="flex items-start gap-2.5">
-          <span class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold shrink-0">${activeNode.step} ${activeNode.title}</span>
-          <p class="leading-relaxed">${activeNode.detail}</p>
+        <div class="flex flex-col sm:flex-row sm:items-start gap-2.5">
+          <span class="w-fit px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold shrink-0">${activeNode.step} ${activeNode.title}</span>
+          <p class="min-w-0 leading-relaxed break-words [overflow-wrap:anywhere]">${activeNode.detail}</p>
         </div>
       `;
 
